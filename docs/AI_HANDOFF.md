@@ -3,23 +3,6 @@
 ## Project
 Brokerage Platform / Sabz Royan Orouaman
 
-## Purpose
-Shared handoff between ChatGPT accounts; GitLab is the source of truth.
-
-## Current Status
-
-- **Current hardening checkpoint (2026-10-14):** branch `codex/audit-otp-ci-handoff-hardening`, based on `feat/payment-foundation-sadad-ready` at `7d76a81b`. Commit `e30bb010` added an index for OTP expiration cleanup, its migration, and a SQLite regression test; pipeline [2945993575](https://gitlab.com/sabz-group1/brokerage-platform/-/pipelines/2945993575) passed all six jobs. This follow-up consolidates .NET build, EF migration verification, and tests into one job/container so restore/build are not repeated on the single self-hosted Docker runner. Pipeline [2946175079](https://gitlab.com/sabz-group1/brokerage-platform/-/pipelines/2946175079) confirmed the layout: all four jobs passed, EF discovered the new migration, and the Application/API suites passed 102/102 and 166/166 tests. Pipeline elapsed time was about 5m36s versus about 13m39s for the preceding six-job run; this is one-run evidence, not a guaranteed timing. Do not treat CI as proof of production-provider or external API readiness. Payment remains disabled and the live PHP flow is untouched.
-
-- **CI follow-up (2026-10-15):** pipeline [2949337156](https://gitlab.com/sabz-group1/brokerage-platform/-/pipelines/2949337156) built successfully and passed migration verification, but 2 of 170 tests failed. One expected the wrong overflow average (224 instead of 225); the other read a tracked EF entity after a direct SQL update. The follow-up corrects these test assertions; rerun once and record the actual result. The prior grouped work remains unverified until then. Payment remains disabled and the live PHP flow is untouched.
-
-- **Prior verified checkpoint (2026-10-13):** the payment branch’s code/test checkpoint `00927789eed4a206fc29b9888895502023780178` passed pipeline [2941850499](https://gitlab.com/sabz-group1/brokerage-platform/-/pipelines/2941850499), and the documentation-only checkpoint `f46e7607352840d9b0288a90e1da96ba08ec475f` passed pipeline [2942086092](https://gitlab.com/sabz-group1/brokerage-platform/-/pipelines/2942086092).
-- Active implementation branch: `codex/audit-otp-ci-handoff-hardening` (based on `feat/payment-foundation-sadad-ready`).
-- User reports local build/tests are green; the assistant does not execute tests on the user's machine.
-- Historical CI note: pipeline [2940869925](https://gitlab.com/sabz-group1/brokerage-platform/-/pipelines/2940869925) for the earlier concurrency-hardening commit failed one API test because its ordering assumption was nondeterministic. The test was subsequently corrected to wait for the first persisted status before releasing the stale writer; the latest pipeline [2941850499](https://gitlab.com/sabz-group1/brokerage-platform/-/pipelines/2941850499) passed all five jobs.
-- Pipeline `2933065509` for commit `d1b0e5d4` failed at `site_validate` before any project commands ran: the self-hosted Docker runner could not resolve `registry-1.docker.io` while pulling `alpine:3.20` (`runner_external_dependency_failure`). `php_validate` passed; .NET jobs were skipped. This is a runner/DNS/network dependency failure, not evidence of a code test failure: https://gitlab.com/sabz-group1/brokerage-platform/-/pipelines/2933065509
-- Earlier pipeline `2932874002` failed because `AuditComplianceTests.Migrations_ApplyToEmptyDatabase_AndCreateAuditImmutabilityTriggers` hard-coded the applied migration list and omitted `20261010100000_AddPaymentStatusUpdatedAtIndex`; the concurrent callback test itself passed.
-- Added SQLite stale reconciliation cutoff-boundary and non-UTC-offset coverage, including equivalent strict-cutoff coverage for stale `Verifying` payments.
-
 ## Completed Payment Foundation Work
 - Sadad adapter/configuration foundation, idempotency, conservative ambiguous-outcome handling, read-only operations endpoints.
 - Operations endpoints require PaymentOperations authorization, limited to TechnicalSecurity and Administrator, and use Cache-Control: no-store.
