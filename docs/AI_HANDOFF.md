@@ -22,12 +22,7 @@ Brokerage Platform / Sabz Royan Orouaman
 - Inspect current repository and history before changing files.
 - User runs local build/tests and reports results; do not claim to have run them locally.
 - The live PHP website payment flow is working and must not be reimplemented as part of .NET foundation work.
-- Pushes trigger GitLab pipelines; avoid unnecessary commits and group related work.
-- CI migration verification explicitly checks `20261010100000_AddPaymentStatusUpdatedAtIndex` so the required migration list matches the current schema. The local test/build result reported by the user remains green; latest GitLab pipeline status must be checked independently before calling CI green.
-- CI build log identified and the branch fixed a compile-only test issue: `RateLimitingTests.cs` uses `IServiceProvider.CreateScope()` and imports `Microsoft.Extensions.DependencyInjection`. The service-request throttling regression test verifies the generic and S01 endpoints share the same ten-per-minute per-user/IP bucket and that a different user is not blocked by the first user's exhausted bucket. OTP issue/verify regression coverage verifies a second user has an independent five-per-minute bucket after the first user's shared bucket is exhausted.
-- Update this file after significant work and record the latest branch/commit.
 
-- Privacy/logging hardening: incoming `X-Correlation-Id` is now accepted only when it is 1–64 characters from the safe ASCII set [A-Za-z0-9._-]. Invalid, oversized, or potentially identifying values are replaced with a server-generated ID before being echoed or included in logs; middleware regression tests cover unsafe inputs.
 
 ## Latest CI (2026-10-10)
 - Pipeline `2933884019` for commit `b3de4aa337ccbc3cacc8f3e96eb43cf3458cb797` failed only in `dotnet_test`; build, migration verification, PHP validation, and site validation passed: https://gitlab.com/sabz-group1/brokerage-platform/-/pipelines/2933884019
